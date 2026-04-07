@@ -807,6 +807,9 @@ export default function ContinuityCareLanding() {
   });
   const [visible, setVisible] = useState(false);
   const [revealedSections, setRevealedSections] = useState({});
+  const [windowWidth, setWindowWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : 1440,
+  );
 
   useEffect(() => {
     const link = document.createElement("link");
@@ -824,6 +827,12 @@ export default function ContinuityCareLanding() {
       document.head.removeChild(link);
       document.head.removeChild(style);
     };
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
@@ -848,6 +857,44 @@ export default function ContinuityCareLanding() {
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
+
+  const isMobile = windowWidth < 768;
+  const isTablet = windowWidth < 1024;
+  const sectionPadding = isMobile
+    ? "4rem 1rem"
+    : isTablet
+      ? "5rem 1.5rem"
+      : "5.5rem 3rem";
+  const tightSectionPadding = isMobile
+    ? "3rem 1rem"
+    : isTablet
+      ? "3.25rem 1.5rem"
+      : "3.5rem 3rem";
+  const heroPadding = isMobile
+    ? "4rem 1rem 3.5rem"
+    : isTablet
+      ? "5rem 1.5rem 4.5rem"
+      : "5.5rem 3rem 5rem";
+  const navPadding = isMobile
+    ? "0.9rem 1rem"
+    : isTablet
+      ? "1rem 1.5rem"
+      : "1rem 3rem";
+  const footerPadding = isMobile
+    ? "3rem 1rem 2rem"
+    : isTablet
+      ? "3.5rem 1.5rem 2.25rem"
+      : "4rem 3rem 2.5rem";
+  const bottomBarPadding = isMobile
+    ? "1.2rem 1rem"
+    : isTablet
+      ? "1.3rem 1.5rem"
+      : "1.4rem 3rem";
+  const containerInlinePadding = isMobile
+    ? "0 1rem"
+    : isTablet
+      ? "0 1.5rem"
+      : "0 3rem";
 
   const NAV_ITEMS = ["Services", "About", "NDIS", "Locations", "Contact"];
   const HERO_BADGES = [
@@ -878,7 +925,9 @@ export default function ContinuityCareLanding() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "1rem 3rem",
+          gap: "1rem",
+          flexWrap: isMobile ? "wrap" : "nowrap",
+          padding: navPadding,
           background: col.white,
           borderBottom: `1px solid ${col.borderLight}`,
           position: "sticky",
@@ -887,7 +936,14 @@ export default function ContinuityCareLanding() {
           boxShadow: "0 1px 12px rgba(10,46,36,.05)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            minWidth: 0,
+          }}
+        >
           <div
             style={{
               width: 38,
@@ -928,8 +984,8 @@ export default function ContinuityCareLanding() {
 
         <ul
           style={{
-            display: "flex",
-            gap: "2rem",
+            display: isMobile ? "none" : "flex",
+            gap: isTablet ? "1.15rem" : "2rem",
             listStyle: "none",
             margin: 0,
             padding: 0,
@@ -970,6 +1026,8 @@ export default function ContinuityCareLanding() {
             fontFamily: "inherit",
             transform: hovNC ? "translateY(-1px)" : "none",
             transition: "background .2s,transform .15s",
+            width: isMobile ? "100%" : "auto",
+            justifyContent: "center",
           }}
         >
           Get Started
@@ -982,7 +1040,7 @@ export default function ContinuityCareLanding() {
           style={{
             position: "relative",
             overflow: "hidden",
-            padding: "5.5rem 3rem 5rem",
+            padding: heroPadding,
             background:
               "linear-gradient(180deg, #f7fbfa 0%, #f4faf7 55%, #eef8f3 100%)",
           }}
@@ -1020,13 +1078,21 @@ export default function ContinuityCareLanding() {
               maxWidth: 1200,
               margin: "0 auto",
               display: "grid",
-              gridTemplateColumns: "1.08fr 0.92fr",
+              gridTemplateColumns: isTablet ? "1fr" : "1.08fr 0.92fr",
               alignItems: "center",
-              gap: "4rem",
+              gap: isMobile ? "2rem" : isTablet ? "3rem" : "4rem",
+              textAlign: isMobile ? "center" : "left",
             }}
           >
             {/* LEFT */}
-            <div className="cc-la" style={{ position: "relative", zIndex: 2 }}>
+            <div
+              className="cc-la"
+              style={{
+                position: "relative",
+                zIndex: 2,
+                order: isTablet ? 1 : 0,
+              }}
+            >
               {/* eyebrow */}
               <div
                 className="cc-a1"
@@ -1110,6 +1176,7 @@ export default function ContinuityCareLanding() {
                   gap: "1rem",
                   alignItems: "center",
                   marginBottom: "1.8rem",
+                  justifyContent: isMobile ? "center" : "flex-start",
                 }}
               >
                 <button
@@ -1176,6 +1243,7 @@ export default function ContinuityCareLanding() {
                   flexWrap: "wrap",
                   gap: "0.85rem",
                   marginBottom: "2rem",
+                  justifyContent: isMobile ? "center" : "flex-start",
                 }}
               >
                 {[
@@ -1224,8 +1292,9 @@ export default function ContinuityCareLanding() {
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
-                  gap: "2.2rem",
+                  gap: isMobile ? "1.25rem" : "2.2rem",
                   alignItems: "center",
+                  justifyContent: isMobile ? "center" : "flex-start",
                 }}
               >
                 {[
@@ -1267,14 +1336,15 @@ export default function ContinuityCareLanding() {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                minHeight: 560,
+                minHeight: isMobile ? "auto" : 560,
+                order: isTablet ? 2 : 0,
               }}
             >
               {/* main card */}
               <div
                 style={{
                   width: "100%",
-                  maxWidth: 500,
+                  maxWidth: isMobile ? "100%" : 500,
                   background: "rgba(255,255,255,.92)",
                   border: `1px solid ${col.borderLight}`,
                   borderRadius: 30,
@@ -1289,7 +1359,7 @@ export default function ContinuityCareLanding() {
                 <div
                   style={{
                     display: "flex",
-                    justifyContent: "space-between",
+                    justifyContent: isTablet ? "center" : "space-between",
                     gap: 12,
                     alignItems: "center",
                     marginBottom: "1rem",
@@ -1353,8 +1423,8 @@ export default function ContinuityCareLanding() {
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "1.05fr .95fr",
-                      gap: "1rem",
+                      gridTemplateColumns: isMobile ? "1fr" : "1.05fr .95fr",
+                      gap: isMobile ? "1.25rem" : "1rem",
                       alignItems: "center",
                     }}
                   >
@@ -1413,7 +1483,7 @@ export default function ContinuityCareLanding() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
+                    gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
                     gap: 10,
                   }}
                 >
@@ -1463,6 +1533,7 @@ export default function ContinuityCareLanding() {
               <div
                 className="cc-s1"
                 style={{
+                  display: isMobile ? "none" : "flex",
                   position: "absolute",
                   left: -18,
                   bottom: 24,
@@ -1470,7 +1541,6 @@ export default function ContinuityCareLanding() {
                   border: `1px solid ${col.borderLight}`,
                   borderRadius: 18,
                   padding: "14px 16px",
-                  display: "flex",
                   alignItems: "center",
                   gap: 12,
                   boxShadow: "0 16px 34px rgba(10,46,36,.10)",
@@ -1518,6 +1588,7 @@ export default function ContinuityCareLanding() {
               <div
                 className="cc-s2"
                 style={{
+                  display: isMobile ? "none" : "flex",
                   position: "absolute",
                   right: -18,
                   top: 34,
@@ -1525,7 +1596,6 @@ export default function ContinuityCareLanding() {
                   border: `1px solid ${col.borderLight}`,
                   borderRadius: 18,
                   padding: "14px 16px",
-                  display: "flex",
                   alignItems: "center",
                   gap: 12,
                   boxShadow: "0 16px 34px rgba(10,46,36,.10)",
@@ -1578,7 +1648,7 @@ export default function ContinuityCareLanding() {
           background: col.white,
           borderTop: `1px solid ${col.borderLight}`,
           borderBottom: `1px solid ${col.borderLight}`,
-          padding: "3.5rem 3rem",
+          padding: tightSectionPadding,
         }}
       >
         <div
@@ -1595,7 +1665,11 @@ export default function ContinuityCareLanding() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(5,1fr)",
+              gridTemplateColumns: isMobile
+                ? "1fr"
+                : isTablet
+                  ? "repeat(2,1fr)"
+                  : "repeat(5,1fr)",
               gap: "1.2rem",
             }}
           >
@@ -1658,7 +1732,7 @@ export default function ContinuityCareLanding() {
       </section>
 
       {/* ══ SERVICES ═════════════════════════════════════════════ */}
-      <section style={{ padding: "5.5rem 3rem", background: col.bg }}>
+      <section style={{ padding: sectionPadding, background: col.bg }}>
         <div
           {...getRevealProps("services", "up", 40)}
           style={{ maxWidth: 1200, margin: "0 auto" }}
@@ -1696,7 +1770,11 @@ export default function ContinuityCareLanding() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(3,1fr)",
+              gridTemplateColumns: isMobile
+                ? "1fr"
+                : isTablet
+                  ? "repeat(2,1fr)"
+                  : "repeat(3,1fr)",
               gap: "1.5rem",
             }}
           >
@@ -1833,7 +1911,7 @@ export default function ContinuityCareLanding() {
         style={{
           background: col.white,
           borderTop: `1px solid ${col.borderLight}`,
-          padding: "5.5rem 3rem",
+          padding: sectionPadding,
         }}
       >
         <div
@@ -1872,34 +1950,40 @@ export default function ContinuityCareLanding() {
           {/* Steps row */}
           <div style={{ position: "relative" }}>
             {/* Connector line (desktop) */}
-            <div
-              style={{
-                position: "absolute",
-                top: 52,
-                left: "12.5%",
-                right: "12.5%",
-                height: 2,
-                background: `linear-gradient(90deg, ${col.primaryMid}, ${col.primary}, ${col.primaryMid})`,
-                zIndex: 0,
-                borderRadius: 2,
-              }}
-            >
-              {/* Animated fill overlay */}
+            {!isMobile && (
               <div
                 style={{
                   position: "absolute",
-                  inset: 0,
-                  background: `repeating-linear-gradient(90deg,${col.primary} 0,${col.primary} 8px,transparent 8px,transparent 18px)`,
-                  opacity: 0.35,
+                  top: 52,
+                  left: "12.5%",
+                  right: "12.5%",
+                  height: 2,
+                  background: `linear-gradient(90deg, ${col.primaryMid}, ${col.primary}, ${col.primaryMid})`,
+                  zIndex: 0,
                   borderRadius: 2,
                 }}
-              />
-            </div>
+              >
+                {/* Animated fill overlay */}
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    background: `repeating-linear-gradient(90deg,${col.primary} 0,${col.primary} 8px,transparent 8px,transparent 18px)`,
+                    opacity: 0.35,
+                    borderRadius: 2,
+                  }}
+                />
+              </div>
+            )}
 
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(4,1fr)",
+                gridTemplateColumns: isMobile
+                  ? "1fr"
+                  : isTablet
+                    ? "repeat(2,1fr)"
+                    : "repeat(4,1fr)",
                 gap: "1.5rem",
                 position: "relative",
                 zIndex: 1,
@@ -2167,7 +2251,7 @@ export default function ContinuityCareLanding() {
       <section
         style={{
           background: col.bg,
-          padding: "5.5rem 3rem",
+          padding: sectionPadding,
           borderTop: `1px solid ${col.borderLight}`,
         }}
       >
@@ -2208,7 +2292,11 @@ export default function ContinuityCareLanding() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(4,1fr)",
+              gridTemplateColumns: isMobile
+                ? "1fr"
+                : isTablet
+                  ? "repeat(2,1fr)"
+                  : "repeat(4,1fr)",
               gap: "1.5rem",
             }}
           >
@@ -2414,7 +2502,7 @@ export default function ContinuityCareLanding() {
       <section
         style={{
           background: `linear-gradient(160deg, ${col.navy} 0%, #0f4535 55%, #0a2e24 100%)`,
-          padding: "5.5rem 3rem",
+          padding: sectionPadding,
           position: "relative",
           overflow: "hidden",
         }}
@@ -2592,7 +2680,7 @@ export default function ContinuityCareLanding() {
               style={{
                 background: col.white,
                 borderRadius: 24,
-                padding: "2.5rem",
+                padding: isMobile ? "1.25rem" : isTablet ? "2rem" : "2.5rem",
                 boxShadow: "0 24px 60px rgba(0,0,0,0.25)",
               }}
             >
@@ -2671,8 +2759,8 @@ export default function ContinuityCareLanding() {
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: "1rem",
+                      gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+                      gap: isMobile ? "0.85rem" : "1rem",
                     }}
                   >
                     <div>
@@ -3241,7 +3329,7 @@ export default function ContinuityCareLanding() {
       <section
         style={{
           background: col.bg,
-          padding: "5.5rem 3rem",
+          padding: sectionPadding,
           borderTop: `1px solid ${col.borderLight}`,
         }}
       >
@@ -3253,7 +3341,7 @@ export default function ContinuityCareLanding() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "1fr 1fr",
+              gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
               gap: "5rem",
               alignItems: "center",
               marginBottom: "4rem",
@@ -3430,7 +3518,11 @@ export default function ContinuityCareLanding() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(4,1fr)",
+              gridTemplateColumns: isMobile
+                ? "1fr"
+                : isTablet
+                  ? "repeat(2,1fr)"
+                  : "repeat(4,1fr)",
               gap: "1.5rem",
             }}
           >
@@ -3546,7 +3638,7 @@ export default function ContinuityCareLanding() {
         style={{
           background: col.white,
           borderTop: `1px solid ${col.borderLight}`,
-          padding: "5.5rem 3rem",
+          padding: sectionPadding,
         }}
       >
         <div
@@ -3848,7 +3940,11 @@ export default function ContinuityCareLanding() {
           position: "relative",
           overflow: "hidden",
           background: `linear-gradient(145deg, #0d4d38 0%, ${col.primaryDark} 40%, #0a3d2c 100%)`,
-          padding: "6rem 3rem",
+          padding: isMobile
+            ? "4.5rem 1rem"
+            : isTablet
+              ? "5rem 1.5rem"
+              : "6rem 3rem",
         }}
       >
         {/* Animated background blobs */}
@@ -4146,10 +4242,14 @@ export default function ContinuityCareLanding() {
           style={{
             maxWidth: 1200,
             margin: "0 auto",
-            padding: "4rem 3rem 2.5rem",
+            padding: footerPadding,
             display: "grid",
-            gridTemplateColumns: "2fr 1fr 1fr 1.4fr",
-            gap: "3rem",
+            gridTemplateColumns: isMobile
+              ? "1fr"
+              : isTablet
+                ? "repeat(2,1fr)"
+                : "2fr 1fr 1fr 1.4fr",
+            gap: isMobile ? "2rem" : "3rem",
           }}
         >
           {/* Col 1 — Brand */}
@@ -4550,7 +4650,13 @@ export default function ContinuityCareLanding() {
         </div>
 
         {/* Divider */}
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 3rem" }}>
+        <div
+          style={{
+            maxWidth: 1200,
+            margin: "0 auto",
+            padding: containerInlinePadding,
+          }}
+        >
           <div style={{ height: 1, background: "rgba(255,255,255,0.06)" }} />
         </div>
 
@@ -4559,7 +4665,7 @@ export default function ContinuityCareLanding() {
           style={{
             maxWidth: 1200,
             margin: "0 auto",
-            padding: "1.4rem 3rem",
+            padding: bottomBarPadding,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
