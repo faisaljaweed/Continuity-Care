@@ -85,6 +85,21 @@ const KEYFRAMES = `
   .footer-link:hover { color: ${col.primary} !important; }
   .footer-social { transition: background .2s, transform .15s; }
   .footer-social:hover { background: ${col.primary} !important; transform: translateY(-2px) !important; }
+  /* Scroll reveal */
+  .cc-reveal {
+    opacity: 0;
+    will-change: transform, opacity;
+    transition:
+      opacity .8s cubic-bezier(.22,1,.36,1),
+      transform .8s cubic-bezier(.22,1,.36,1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .cc-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+  .cc-reveal-up    { transform: translate3d(0,42px,0); }
+  .cc-reveal-down  { transform: translate3d(0,-42px,0); }
+  .cc-reveal-left  { transform: translate3d(-42px,0,0); }
+  .cc-reveal-right { transform: translate3d(42px,0,0); }
+  .cc-reveal-zoom  { transform: translate3d(0,26px,0) scale(.96); }
 `;
 
 /* ─── ICON HELPERS ─────────────────────────────────────────────── */
@@ -791,6 +806,7 @@ export default function ContinuityCareLanding() {
     service: "",
   });
   const [visible, setVisible] = useState(false);
+  const [revealedSections, setRevealedSections] = useState({});
 
   useEffect(() => {
     const link = document.createElement("link");
@@ -810,6 +826,29 @@ export default function ContinuityCareLanding() {
     };
   }, []);
 
+  useEffect(() => {
+    const elements = Array.from(document.querySelectorAll("[data-reveal]"));
+    if (!elements.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.getAttribute("data-reveal");
+          if (!id) return;
+          setRevealedSections((prev) =>
+            prev[id] ? prev : { ...prev, [id]: true },
+          );
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.14, rootMargin: "0px 0px -10% 0px" },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   const NAV_ITEMS = ["Services", "About", "NDIS", "Locations", "Contact"];
   const HERO_BADGES = [
     { IconComp: Icons.Shield, label: "Professional Care" },
@@ -817,6 +856,12 @@ export default function ContinuityCareLanding() {
     { IconComp: Icons.Check, label: "Trusted Services" },
     { IconComp: Icons.Home, label: "In-Home Services" },
   ];
+
+  const getRevealProps = (id, animation = "up", delay = 0) => ({
+    "data-reveal": id,
+    className: `cc-reveal cc-reveal-${animation}${revealedSections[id] ? " is-visible" : ""}`,
+    style: { "--reveal-delay": `${delay}ms` },
+  });
 
   return (
     <div
@@ -935,389 +980,598 @@ export default function ContinuityCareLanding() {
       {visible && (
         <section
           style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            alignItems: "center",
-            gap: "3rem",
-            maxWidth: 1200,
-            margin: "0 auto",
-            padding: "5rem 3rem 4rem",
+            position: "relative",
+            overflow: "hidden",
+            padding: "5.5rem 3rem 5rem",
+            background:
+              "linear-gradient(180deg, #f7fbfa 0%, #f4faf7 55%, #eef8f3 100%)",
           }}
         >
-          {/* Left */}
-          <div className="cc-la">
-            <div
-              className="cc-a1"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                background: col.primaryLight,
-                color: col.primaryDark,
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                padding: "6px 14px",
-                borderRadius: 50,
-                marginBottom: "1.5rem",
-                border: `1px solid ${col.border}`,
-              }}
-            >
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  background: col.primary,
-                  borderRadius: "50%",
-                  animation: "pulseDot 2s ease-in-out infinite",
-                }}
-              />
-              NDIS Registered &amp; Trusted Provider
-            </div>
-
-            <h1
-              className="cc-a2"
-              style={{
-                fontFamily: "'DM Serif Display',serif",
-                fontSize: "clamp(2rem,3.2vw,3rem)",
-                fontWeight: 400,
-                color: col.navy,
-                lineHeight: 1.16,
-                margin: "0 0 1.3rem",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Compassionate Care That Helps You{" "}
-              <em style={{ color: col.primary, fontStyle: "italic" }}>
-                Live Independently
-              </em>
-            </h1>
-
-            <p
-              className="cc-a3"
-              style={{
-                fontSize: 16,
-                color: col.textMuted,
-                lineHeight: 1.78,
-                maxWidth: 500,
-                margin: "0 0 2.2rem",
-              }}
-            >
-              We support individuals and families with disability care, in-home
-              services, nursing, and care coordination—making it easier to
-              access the right support.
-            </p>
-
-            <div
-              className="cc-a4"
-              style={{
-                display: "flex",
-                gap: "1rem",
-                alignItems: "center",
-                flexWrap: "wrap",
-                marginBottom: "2.2rem",
-              }}
-            >
-              <button
-                onMouseEnter={() => setHovP(true)}
-                onMouseLeave={() => setHovP(false)}
-                style={{
-                  background: hovP ? col.primaryDark : col.primary,
-                  color: col.white,
-                  border: "none",
-                  padding: "14px 28px",
-                  borderRadius: 50,
-                  fontSize: 15,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  boxShadow: hovP
-                    ? "0 8px 28px rgba(26,168,123,.38)"
-                    : "0 4px 22px rgba(26,168,123,.28)",
-                  transform: hovP ? "translateY(-2px)" : "none",
-                  transition: "background .2s,transform .15s,box-shadow .2s",
-                }}
-              >
-                Start Your Care Journey <Icons.Arrow size={16} color="white" />
-              </button>
-              <button
-                onMouseEnter={() => setHovS(true)}
-                onMouseLeave={() => setHovS(false)}
-                style={{
-                  background: hovS ? col.primaryLight : "transparent",
-                  color: col.navyMid,
-                  border: `1.5px solid ${hovS ? col.primary : col.border}`,
-                  padding: "13px 24px",
-                  borderRadius: 50,
-                  fontSize: 15,
-                  fontWeight: 500,
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  transform: hovS ? "translateY(-1px)" : "none",
-                  transition: "border-color .2s,background .2s,transform .15s",
-                }}
-              >
-                <Icons.Phone size={15} color={col.navyMid} /> Talk to Our Team
-              </button>
-            </div>
-
-            <div
-              className="cc-a5"
-              style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap" }}
-            >
-              {HERO_BADGES.map(({ IconComp, label }) => (
-                <div
-                  key={label}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 7,
-                    background: col.white,
-                    border: `1px solid ${col.borderLight}`,
-                    borderRadius: 50,
-                    padding: "7px 14px",
-                    fontSize: 12.5,
-                    fontWeight: 500,
-                    color: "#2a5e50",
-                    boxShadow: "0 2px 8px rgba(10,46,36,.05)",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 20,
-                      height: 20,
-                      background: col.statBg,
-                      borderRadius: "50%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <IconComp size={11} />
-                  </div>
-                  {label}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right */}
+          {/* soft background glow */}
           <div
-            className="cc-ra"
             style={{
-              position: "relative",
-              display: "flex",
-              justifyContent: "center",
+              position: "absolute",
+              top: -120,
+              left: -120,
+              width: 320,
+              height: 320,
+              borderRadius: "50%",
+              background: "rgba(26,168,123,0.08)",
+              filter: "blur(10px)",
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              right: -80,
+              top: 20,
+              width: 260,
+              height: 260,
+              borderRadius: "50%",
+              background: "rgba(15,110,86,0.06)",
+              filter: "blur(10px)",
+              pointerEvents: "none",
+            }}
+          />
+
+          <div
+            style={{
+              maxWidth: 1200,
+              margin: "0 auto",
+              display: "grid",
+              gridTemplateColumns: "1.08fr 0.92fr",
               alignItems: "center",
+              gap: "4rem",
             }}
           >
-            <div
-              style={{
-                width: "100%",
-                maxWidth: 460,
-                background: col.white,
-                borderRadius: 28,
-                padding: "2rem",
-                border: `1px solid ${col.borderLight}`,
-                position: "relative",
-                overflow: "visible",
-                boxShadow: "0 8px 40px rgba(10,46,36,.08)",
-              }}
-            >
+            {/* LEFT */}
+            <div className="cc-la" style={{ position: "relative", zIndex: 2 }}>
+              {/* eyebrow */}
               <div
-                style={{
-                  position: "absolute",
-                  top: -40,
-                  right: -40,
-                  width: 200,
-                  height: 200,
-                  background:
-                    "radial-gradient(circle,#e3f5ee 0%,transparent 70%)",
-                  borderRadius: "50%",
-                  pointerEvents: "none",
-                }}
-              />
-              <div
+                className="cc-a1"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 7,
-                  background: "#0e3a7c",
-                  color: col.white,
-                  fontSize: 11,
+                  gap: 10,
+                  background: col.white,
+                  color: col.primaryDark,
+                  fontSize: 12,
                   fontWeight: 700,
                   letterSpacing: "0.06em",
-                  padding: "6px 13px",
-                  borderRadius: 8,
-                  marginBottom: "1rem",
                   textTransform: "uppercase",
+                  padding: "8px 16px",
+                  borderRadius: 999,
+                  marginBottom: "1.4rem",
+                  border: `1px solid ${col.borderLight}`,
+                  boxShadow: "0 8px 24px rgba(10,46,36,.05)",
                 }}
               >
-                <Icons.Shield size={12} color="white" /> NDIS Registered
-                Provider
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    background: col.primary,
+                    boxShadow: `0 0 0 6px ${col.primaryLight}`,
+                  }}
+                />
+                Trusted NDIS & In-Home Care Provider
               </div>
+
+              {/* headline */}
+              <h1
+                className="cc-a2"
+                style={{
+                  fontFamily: "'DM Serif Display',serif",
+                  fontSize: "clamp(2.5rem, 5vw, 4.35rem)",
+                  lineHeight: 1.02,
+                  letterSpacing: "-0.03em",
+                  color: col.navy,
+                  margin: "0 0 1.25rem",
+                  maxWidth: 680,
+                }}
+              >
+                Compassionate care that helps you{" "}
+                <span
+                  style={{
+                    color: col.primary,
+                    fontStyle: "italic",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  live independently
+                </span>
+              </h1>
+
+              {/* paragraph */}
+              <p
+                className="cc-a3"
+                style={{
+                  fontSize: 17,
+                  color: col.textMuted,
+                  lineHeight: 1.85,
+                  maxWidth: 610,
+                  margin: "0 0 2rem",
+                }}
+              >
+                We support individuals and families with disability care,
+                in-home services, nursing, and care coordination — making it
+                easier to access the right support with confidence, clarity, and
+                continuity.
+              </p>
+
+              {/* action row */}
               <div
+                className="cc-a4"
                 style={{
                   display: "flex",
+                  flexWrap: "wrap",
+                  gap: "1rem",
                   alignItems: "center",
-                  gap: 6,
-                  marginBottom: "1rem",
+                  marginBottom: "1.8rem",
                 }}
               >
-                {[...Array(5)].map((_, i) => (
-                  <Icons.Star key={i} size={14} />
-                ))}
-                <span
-                  style={{ fontSize: 13, color: col.textLight, marginLeft: 4 }}
+                <button
+                  onMouseEnter={() => setHovP(true)}
+                  onMouseLeave={() => setHovP(false)}
+                  style={{
+                    background: hovP ? col.primaryDark : col.primary,
+                    color: col.white,
+                    border: "none",
+                    padding: "16px 28px",
+                    borderRadius: 999,
+                    fontSize: 15,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 10,
+                    boxShadow: hovP
+                      ? "0 14px 34px rgba(26,168,123,.30)"
+                      : "0 10px 28px rgba(26,168,123,.22)",
+                    transform: hovP ? "translateY(-2px)" : "translateY(0)",
+                    transition: "all .22s ease",
+                  }}
                 >
-                  4.9 · 2,400+ clients
-                </span>
+                  Start Your Care Journey
+                  <Icons.Arrow size={16} color="white" />
+                </button>
+
+                <button
+                  onMouseEnter={() => setHovS(true)}
+                  onMouseLeave={() => setHovS(false)}
+                  style={{
+                    background: hovS ? col.white : "rgba(255,255,255,.55)",
+                    color: col.navyMid,
+                    border: `1.5px solid ${hovS ? col.primary : col.border}`,
+                    padding: "15px 24px",
+                    borderRadius: 999,
+                    fontSize: 15,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                    backdropFilter: "blur(8px)",
+                    boxShadow: hovS
+                      ? "0 8px 24px rgba(10,46,36,.08)"
+                      : "0 4px 14px rgba(10,46,36,.04)",
+                    transform: hovS ? "translateY(-1px)" : "translateY(0)",
+                    transition: "all .22s ease",
+                  }}
+                >
+                  <Icons.Phone size={15} color={col.navyMid} />
+                  Talk to Our Team
+                </button>
               </div>
-              <CareIllustration />
+
+              {/* proof row */}
               <div
+                className="cc-a5"
                 style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 8,
-                  marginTop: "1rem",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "0.85rem",
+                  marginBottom: "2rem",
                 }}
               >
                 {[
-                  "Disability Support",
-                  "In-Home Nursing",
-                  "Care Coordination",
-                  "Allied Health",
-                ].map((s) => (
+                  { IconComp: Icons.Shield, label: "NDIS Registered" },
+                  { IconComp: Icons.Users, label: "Personalised Support" },
+                  { IconComp: Icons.Check, label: "Qualified Care Team" },
+                  { IconComp: Icons.Home, label: "In-Home Services" },
+                ].map(({ IconComp, label }) => (
                   <div
-                    key={s}
+                    key={label}
                     style={{
-                      background: col.primaryLight,
-                      borderRadius: 10,
-                      padding: "8px 12px",
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: col.primaryDark,
                       display: "flex",
                       alignItems: "center",
-                      gap: 6,
+                      gap: 8,
+                      background: "rgba(255,255,255,.78)",
+                      border: `1px solid ${col.borderLight}`,
+                      borderRadius: 999,
+                      padding: "9px 14px",
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      color: col.navyMid,
+                      boxShadow: "0 8px 18px rgba(10,46,36,.04)",
+                      backdropFilter: "blur(8px)",
                     }}
                   >
-                    <Icons.Check size={12} /> {s}
+                    <div
+                      style={{
+                        width: 22,
+                        height: 22,
+                        borderRadius: "50%",
+                        background: col.primaryLight,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <IconComp size={12} color={col.primary} />
+                    </div>
+                    {label}
+                  </div>
+                ))}
+              </div>
+
+              {/* metric row */}
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "2.2rem",
+                  alignItems: "center",
+                }}
+              >
+                {[
+                  ["2,400+", "Clients supported"],
+                  ["4.9/5", "Average satisfaction"],
+                  ["24 hrs", "Typical callback time"],
+                ].map(([num, label]) => (
+                  <div key={label}>
+                    <div
+                      style={{
+                        fontFamily: "'DM Serif Display',serif",
+                        fontSize: 30,
+                        lineHeight: 1,
+                        color: col.navy,
+                        marginBottom: 4,
+                      }}
+                    >
+                      {num}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        color: col.textLight,
+                        fontWeight: 500,
+                      }}
+                    >
+                      {label}
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Float 1 */}
+            {/* RIGHT */}
             <div
-              className="cc-s1"
+              className="cc-ra"
               style={{
-                position: "absolute",
-                bottom: -16,
-                left: -24,
-                background: col.white,
-                border: `1px solid ${col.borderLight}`,
-                borderRadius: 16,
-                padding: "12px 16px",
+                position: "relative",
                 display: "flex",
+                justifyContent: "center",
                 alignItems: "center",
-                gap: 10,
-                boxShadow: "0 4px 20px rgba(10,46,36,.1)",
-                minWidth: 148,
+                minHeight: 560,
               }}
             >
+              {/* main card */}
               <div
                 style={{
-                  width: 38,
-                  height: 38,
-                  background: col.statBg,
-                  borderRadius: 10,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  width: "100%",
+                  maxWidth: 500,
+                  background: "rgba(255,255,255,.92)",
+                  border: `1px solid ${col.borderLight}`,
+                  borderRadius: 30,
+                  padding: "1.5rem",
+                  boxShadow: "0 28px 80px rgba(10,46,36,.12)",
+                  backdropFilter: "blur(10px)",
+                  position: "relative",
+                  zIndex: 2,
                 }}
               >
-                <Icons.Users size={18} />
-              </div>
-              <div>
+                {/* top meta */}
                 <div
                   style={{
-                    fontFamily: "'DM Serif Display',serif",
-                    fontSize: 18,
-                    color: col.navy,
-                    lineHeight: 1,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    alignItems: "center",
+                    marginBottom: "1rem",
                   }}
                 >
-                  2,400+
-                </div>
-                <div
-                  style={{ fontSize: 11, color: col.textLight, marginTop: 2 }}
-                >
-                  Clients Supported
-                </div>
-              </div>
-            </div>
+                  <div
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
+                      background: col.primaryLight,
+                      color: col.primaryDark,
+                      padding: "7px 12px",
+                      borderRadius: 999,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      border: `1px solid ${col.primaryMid}`,
+                    }}
+                  >
+                    <Icons.Shield size={13} color={col.primary} />
+                    NDIS Registered
+                  </div>
 
-            {/* Float 2 */}
-            <div
-              className="cc-s2"
-              style={{
-                position: "absolute",
-                top: 24,
-                right: -24,
-                background: col.white,
-                border: `1px solid ${col.borderLight}`,
-                borderRadius: 16,
-                padding: "12px 16px",
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                boxShadow: "0 4px 20px rgba(10,46,36,.1)",
-                minWidth: 148,
-              }}
-            >
-              <div
-                style={{
-                  width: 38,
-                  height: 38,
-                  background: col.statBg,
-                  borderRadius: 10,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Icons.Star size={18} />
-              </div>
-              <div>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      background: col.white,
+                      border: `1px solid ${col.borderLight}`,
+                      borderRadius: 999,
+                      padding: "6px 10px",
+                    }}
+                  >
+                    {[...Array(5)].map((_, i) => (
+                      <Icons.Star key={i} size={13} />
+                    ))}
+                    <span
+                      style={{
+                        fontSize: 12.5,
+                        color: col.textMuted,
+                        fontWeight: 600,
+                      }}
+                    >
+                      4.9 rating
+                    </span>
+                  </div>
+                </div>
+
+                {/* main visual */}
                 <div
                   style={{
-                    fontFamily: "'DM Serif Display',serif",
-                    fontSize: 18,
-                    color: col.navy,
-                    lineHeight: 1,
+                    background:
+                      "linear-gradient(180deg, rgba(227,245,238,0.9) 0%, rgba(247,251,250,1) 100%)",
+                    border: `1px solid ${col.borderLight}`,
+                    borderRadius: 24,
+                    padding: "1.25rem 1.25rem 1rem",
+                    marginBottom: "1rem",
                   }}
                 >
-                  4.9 / 5
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1.05fr .95fr",
+                      gap: "1rem",
+                      alignItems: "center",
+                    }}
+                  >
+                    <div>
+                      <div
+                        style={{
+                          fontSize: 13,
+                          fontWeight: 700,
+                          color: col.primaryDark,
+                          marginBottom: 8,
+                          letterSpacing: ".03em",
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        Care Dashboard
+                      </div>
+                      <div
+                        style={{
+                          fontFamily: "'DM Serif Display',serif",
+                          fontSize: 24,
+                          lineHeight: 1.2,
+                          color: col.navy,
+                          marginBottom: 10,
+                        }}
+                      >
+                        Support tailored to your goals
+                      </div>
+                      <p
+                        style={{
+                          fontSize: 13.5,
+                          color: col.textMuted,
+                          lineHeight: 1.75,
+                          margin: 0,
+                        }}
+                      >
+                        Personal care, nursing, coordination, and allied health
+                        — matched around your needs.
+                      </p>
+                    </div>
+
+                    <div
+                      style={{
+                        background: col.white,
+                        border: `1px solid ${col.borderLight}`,
+                        borderRadius: 20,
+                        padding: "1rem",
+                        boxShadow: "0 10px 24px rgba(10,46,36,.05)",
+                      }}
+                    >
+                      <CareIllustration />
+                    </div>
+                  </div>
                 </div>
+
+                {/* service grid */}
                 <div
-                  style={{ fontSize: 11, color: col.textLight, marginTop: 2 }}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 10,
+                  }}
                 >
-                  Satisfaction Rate
+                  {[
+                    "Disability Support",
+                    "In-Home Nursing",
+                    "Care Coordination",
+                    "Allied Health",
+                  ].map((s) => (
+                    <div
+                      key={s}
+                      style={{
+                        background: col.white,
+                        border: `1px solid ${col.borderLight}`,
+                        borderRadius: 14,
+                        padding: "12px 14px",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: col.navyMid,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        boxShadow: "0 6px 16px rgba(10,46,36,.03)",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 22,
+                          height: 22,
+                          borderRadius: "50%",
+                          background: col.primaryLight,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Icons.Check size={12} color={col.primary} />
+                      </div>
+                      {s}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* floating card left bottom */}
+              <div
+                className="cc-s1"
+                style={{
+                  position: "absolute",
+                  left: -18,
+                  bottom: 24,
+                  background: col.white,
+                  border: `1px solid ${col.borderLight}`,
+                  borderRadius: 18,
+                  padding: "14px 16px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  boxShadow: "0 16px 34px rgba(10,46,36,.10)",
+                  minWidth: 170,
+                  zIndex: 3,
+                }}
+              >
+                <div
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 12,
+                    background: col.primaryLight,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Icons.Users size={18} color={col.primary} />
+                </div>
+                <div>
+                  <div
+                    style={{
+                      fontFamily: "'DM Serif Display',serif",
+                      fontSize: 20,
+                      lineHeight: 1,
+                      color: col.navy,
+                    }}
+                  >
+                    2,400+
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 11.5,
+                      color: col.textLight,
+                      marginTop: 4,
+                    }}
+                  >
+                    Families supported
+                  </div>
+                </div>
+              </div>
+
+              {/* floating card right top */}
+              <div
+                className="cc-s2"
+                style={{
+                  position: "absolute",
+                  right: -18,
+                  top: 34,
+                  background: col.white,
+                  border: `1px solid ${col.borderLight}`,
+                  borderRadius: 18,
+                  padding: "14px 16px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  boxShadow: "0 16px 34px rgba(10,46,36,.10)",
+                  minWidth: 168,
+                  zIndex: 3,
+                }}
+              >
+                <div
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 12,
+                    background: "#fff7e3",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Icons.Star size={18} />
+                </div>
+                <div>
+                  <div
+                    style={{
+                      fontFamily: "'DM Serif Display',serif",
+                      fontSize: 20,
+                      lineHeight: 1,
+                      color: col.navy,
+                    }}
+                  >
+                    4.9 / 5
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 11.5,
+                      color: col.textLight,
+                      marginTop: 4,
+                    }}
+                  >
+                    Satisfaction rate
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
       )}
-
       {/* ══ TRUST STRIP ══════════════════════════════════════════ */}
       <section
         style={{
@@ -1327,7 +1581,10 @@ export default function ContinuityCareLanding() {
           padding: "3.5rem 3rem",
         }}
       >
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div
+          {...getRevealProps("trust-strip", "up", 40)}
+          style={{ maxWidth: 1200, margin: "0 auto" }}
+        >
           <div style={{ textAlign: "center", marginBottom: "2.4rem" }}>
             <SectionPill>Why Choose Us</SectionPill>
             <p style={{ fontSize: 14, color: col.textLight, margin: 0 }}>
@@ -1345,8 +1602,9 @@ export default function ContinuityCareLanding() {
             {TRUST_ITEMS.map(({ IconComp, title, desc }, i) => (
               <div
                 key={i}
-                className="trust-item"
+                className={`trust-item cc-reveal cc-reveal-up${revealedSections["trust-strip"] ? " is-visible" : ""}`}
                 style={{
+                  "--reveal-delay": `${80 + i * 70}ms`,
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
@@ -1401,7 +1659,10 @@ export default function ContinuityCareLanding() {
 
       {/* ══ SERVICES ═════════════════════════════════════════════ */}
       <section style={{ padding: "5.5rem 3rem", background: col.bg }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div
+          {...getRevealProps("services", "up", 40)}
+          style={{ maxWidth: 1200, margin: "0 auto" }}
+        >
           {/* Header */}
           <div style={{ textAlign: "center", marginBottom: "3.5rem" }}>
             <SectionPill>What We Offer</SectionPill>
@@ -1442,10 +1703,11 @@ export default function ContinuityCareLanding() {
             {SERVICES.map(({ IconComp, title, desc, bg, accent }, i) => (
               <div
                 key={i}
-                className="svc-card"
+                className={`svc-card cc-reveal cc-reveal-up${revealedSections["services"] ? " is-visible" : ""}`}
                 onMouseEnter={() => setHovCard(i)}
                 onMouseLeave={() => setHovCard(null)}
                 style={{
+                  "--reveal-delay": `${100 + i * 80}ms`,
                   background: col.white,
                   borderRadius: 20,
                   padding: "2rem",
@@ -1574,7 +1836,10 @@ export default function ContinuityCareLanding() {
           padding: "5.5rem 3rem",
         }}
       >
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+        <div
+          {...getRevealProps("how-it-works", "up", 40)}
+          style={{ maxWidth: 1100, margin: "0 auto" }}
+        >
           {/* Header */}
           <div style={{ textAlign: "center", marginBottom: "4rem" }}>
             <SectionPill>Simple Process</SectionPill>
@@ -1649,10 +1914,11 @@ export default function ContinuityCareLanding() {
                   return (
                     <div
                       key={i}
-                      className={`hiw-step${isActive ? " active" : ""}`}
+                      className={`hiw-step cc-reveal cc-reveal-up${isActive ? " active" : ""}${revealedSections["how-it-works"] ? " is-visible" : ""}`}
                       onMouseEnter={() => setActiveStep(i)}
                       onMouseLeave={() => setActiveStep(null)}
                       style={{
+                        "--reveal-delay": `${120 + i * 90}ms`,
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
@@ -1905,7 +2171,10 @@ export default function ContinuityCareLanding() {
           borderTop: `1px solid ${col.borderLight}`,
         }}
       >
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div
+          {...getRevealProps("who-we-help", "up", 40)}
+          style={{ maxWidth: 1200, margin: "0 auto" }}
+        >
           {/* Header */}
           <div style={{ textAlign: "center", marginBottom: "3.5rem" }}>
             <SectionPill>Our Clients</SectionPill>
@@ -1962,10 +2231,11 @@ export default function ContinuityCareLanding() {
                 return (
                   <div
                     key={i}
-                    className="wwh-card"
+                    className={`wwh-card cc-reveal cc-reveal-up${revealedSections["who-we-help"] ? " is-visible" : ""}`}
                     onMouseEnter={() => setHovWWH(i)}
                     onMouseLeave={() => setHovWWH(null)}
                     style={{
+                      "--reveal-delay": `${100 + i * 80}ms`,
                       background: isHov ? col.white : col.white,
                       border: `1.5px solid ${isHov ? accent : col.borderLight}`,
                       borderRadius: 22,
@@ -2176,6 +2446,7 @@ export default function ContinuityCareLanding() {
         />
 
         <div
+          {...getRevealProps("onboarding", "zoom", 40)}
           style={{
             maxWidth: 760,
             margin: "0 auto",
@@ -2974,7 +3245,10 @@ export default function ContinuityCareLanding() {
           borderTop: `1px solid ${col.borderLight}`,
         }}
       >
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div
+          {...getRevealProps("benefits", "up", 40)}
+          style={{ maxWidth: 1200, margin: "0 auto" }}
+        >
           {/* Header + side graphic */}
           <div
             style={{
@@ -3164,8 +3438,9 @@ export default function ContinuityCareLanding() {
               ({ icon, label, desc, stat, statLabel, bg, accent }, i) => (
                 <div
                   key={i}
-                  className="ben-card"
+                  className={`ben-card cc-reveal cc-reveal-up${revealedSections["benefits"] ? " is-visible" : ""}`}
                   style={{
+                    "--reveal-delay": `${100 + i * 80}ms`,
                     background: col.white,
                     borderRadius: 20,
                     padding: "1.8rem",
@@ -3274,7 +3549,10 @@ export default function ContinuityCareLanding() {
           padding: "5.5rem 3rem",
         }}
       >
-        <div style={{ maxWidth: 860, margin: "0 auto" }}>
+        <div
+          {...getRevealProps("faq", "up", 40)}
+          style={{ maxWidth: 860, margin: "0 auto" }}
+        >
           {/* Header */}
           <div style={{ textAlign: "center", marginBottom: "3.5rem" }}>
             <SectionPill>Got Questions?</SectionPill>
@@ -3323,8 +3601,9 @@ export default function ContinuityCareLanding() {
               return (
                 <div
                   key={i}
-                  className="faq-item"
+                  className={`faq-item cc-reveal cc-reveal-up${revealedSections["faq"] ? " is-visible" : ""}`}
                   style={{
+                    "--reveal-delay": `${80 + i * 70}ms`,
                     background: isOpen ? col.bg : col.white,
                     border: `1.5px solid ${isOpen ? col.primary : col.borderLight}`,
                     borderRadius: 16,
@@ -3671,6 +3950,7 @@ export default function ContinuityCareLanding() {
         </div>
 
         <div
+          {...getRevealProps("closing-cta", "zoom", 40)}
           style={{
             maxWidth: 780,
             margin: "0 auto",
@@ -3862,6 +4142,7 @@ export default function ContinuityCareLanding() {
       <footer style={{ background: "#06201a", borderTop: "1px solid #0f3328" }}>
         {/* Main footer body */}
         <div
+          {...getRevealProps("footer", "up", 40)}
           style={{
             maxWidth: 1200,
             margin: "0 auto",
